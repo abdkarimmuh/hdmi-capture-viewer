@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0a0a0a" />
+<title>HDMI Capture Viewer</title>
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" href="icons/favicon.ico" sizes="any" />
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="icons/icon.svg" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<main id="setup" class="screen">
+  <div class="setup-card">
+    <h1>HDMI Capture Viewer</h1>
+    <p class="hint">Colok HDMI capture card lalu izinkan akses kamera untuk melihat daftar device.</p>
+
+    <div id="permission-gate">
+      <button id="grant-btn" class="btn btn-primary">Izinkan Akses Kamera</button>
+    </div>
+
+    <form id="setup-form" class="hidden">
+      <label for="video-select">Video Source</label>
+      <select id="video-select"></select>
+
+      <label for="audio-select">Audio Source</label>
+      <select id="audio-select">
+        <option value="">Tanpa audio</option>
+      </select>
+
+      <label for="resolution-select">Resolusi</label>
+      <select id="resolution-select"></select>
+
+      <button type="submit" id="start-btn" class="btn btn-primary">Mulai</button>
+    </form>
+
+    <p id="setup-error" class="error hidden"></p>
+  </div>
+</main>
+
+<div id="viewer" class="screen hidden">
+  <video id="video" autoplay playsinline muted></video>
+
+  <div id="overlay" class="overlay">
+    <div class="overlay-top">
+      <span id="status-text" class="status-text"></span>
+    </div>
+    <div class="overlay-bottom">
+      <button id="change-device-btn" class="icon-btn" title="Ganti device">⟲ Ganti Device</button>
+      <button id="mute-btn" class="icon-btn" title="Mute/unmute">🔇 Suara</button>
+      <button id="fullscreen-btn" class="icon-btn" title="Fullscreen">⛶ Fullscreen</button>
+    </div>
+  </div>
+
+  <div id="reconnect-banner" class="reconnect-banner hidden">
+    <span>Device terputus.</span>
+    <button id="reconnect-btn" class="btn btn-primary">Sambungkan Ulang</button>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
