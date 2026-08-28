@@ -26,6 +26,7 @@
     overlay: document.getElementById("overlay"),
     statusText: document.getElementById("status-text"),
     changeDeviceBtn: document.getElementById("change-device-btn"),
+    rotationLockBtn: document.getElementById("rotation-lock-btn"),
     muteBtn: document.getElementById("mute-btn"),
     fullscreenBtn: document.getElementById("fullscreen-btn"),
     reconnectBanner: document.getElementById("reconnect-banner"),
@@ -36,6 +37,7 @@
   let wakeLock = null;
   let hideOverlayTimer = null;
   let hasPermission = false;
+  let rotationLockEnabled = loadPrefs().rotationLockEnabled !== false;
 
   function loadPrefs() {
     try {
@@ -179,7 +181,12 @@
       track.addEventListener("ended", onTrackEnded);
     });
 
-    savePrefs({ videoDeviceId, audioDeviceId, resolutionIndex: Number(el.resolutionSelect.value) });
+    savePrefs({
+      ...loadPrefs(),
+      videoDeviceId,
+      audioDeviceId,
+      resolutionIndex: Number(el.resolutionSelect.value),
+    });
 
     showViewer();
     updateStatusText(stream);
@@ -249,27 +256,55 @@
 
   document.addEventListener("fullscreenchange", async () => {
     if (document.fullscreenElement) {
-      try {
-        if (screen.orientation && screen.orientation.lock) {
-          await screen.orientation.lock("landscape");
-        }
-      } catch {
-        /* orientation lock not supported/allowed here — non-fatal */
-      }
+      if (rotationLockEnabled) await lockOrientation();
     } else {
-      try {
-        if (screen.orientation && screen.orientation.unlock) {
-          screen.orientation.unlock();
-        }
-      } catch {
-        /* ignore */
-      }
+      unlockOrientation();
     }
   });
 
   function showStatusFlash(message) {
     el.statusText.textContent = message;
   }
+
+  // ---------- Rotation lock ----------
+
+  async function lockOrientation() {
+    try {
+      if (screen.orientation && screen.orientation.lock) {
+        await screen.orientation.lock("landscape");
+      }
+    } catch {
+      /* orientation lock not supported/allowed here (e.g. not in fullscreen, or iOS) — non-fatal */
+    }
+  }
+
+  function unlockOrientation() {
+    try {
+      if (screen.orientation && screen.orientation.unlock) {
+        screen.orientation.unlock();
+      }
+    } catch {
+      /* ignore */
+    }
+  }
+
+  function updateRotationLockButton() {
+    el.rotationLockBtn.textContent = rotationLockEnabled ? "🔒 Rotasi" : "🔓 Rotasi";
+    el.rotationLockBtn.classList.toggle("active", rotationLockEnabled);
+    el.rotationLockBtn.title = rotationLockEnabled
+      ? "Rotasi terkunci ke landscape (klik untuk lepas)"
+      : "Kunci rotasi ke landscape";
+  }
+
+  el.rotationLockBtn.addEventListener("click", async () => {
+    rotationLockEnabled = !rotationLockEnabled;
+    savePrefs({ ...loadPrefs(), rotationLockEnabled });
+    updateRotationLockButton();
+    if (document.fullscreenElement) {
+      if (rotationLockEnabled) await lockOrientation();
+      else unlockOrientation();
+    }
+  });
 
   // ---------- Wake Lock ----------
 
@@ -358,6 +393,8 @@
     });
     if (!ok) showSetup();
   });
+
+  updateRotationLockButton();
 
   // ---------- Service worker ----------
 

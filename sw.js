@@ -1,4 +1,4 @@
-const CACHE_NAME = "hdmi-capture-viewer-v1";
+const CACHE_NAME = "hdmi-capture-viewer-v3";
 const ASSETS = [
   "./",
   "./index.html",

@@ -177,6 +177,11 @@ select {
   background: rgba(59,130,246,0.3);
 }
 
+.icon-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
 .reconnect-banner {
   position: absolute;
   top: 50%;
